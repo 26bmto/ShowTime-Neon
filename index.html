@@ -1,186 +1,61 @@
 <!doctype html>
-<html lang="uk">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090515"><title>ShowTime — Театральна пригода</title>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090515"><title>ShowTime — Карта театру</title>
 <style>
-:root{--pink:#ff45d4;--purple:#a66cff;--blue:#59d9ff;--panel:#170d2beF}
-*{box-sizing:border-box}body{margin:0;background:#090515;color:#fff;font-family:Inter,Segoe UI,Arial,sans-serif}
-button{font:inherit;cursor:pointer;color:white;border:1px solid #8155ad;background:#28153f;border-radius:12px;padding:11px 15px}
-button:hover{border-color:#ff69dd;background:#40205e}
-.screen{display:none;min-height:100vh}.screen.active{display:flex}
-#home{align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse,#3a1559,#090515 72%)}
-.home{max-width:760px}.logo{width:min(90vw,650px);max-height:42vh;object-fit:contain;filter:drop-shadow(0 0 24px #bd35ff)}
-h1{font-size:clamp(34px,6vw,64px);margin:15px 0;color:#ffd2f6;text-shadow:0 0 20px #c52bff}
-p{color:#d8cbed;line-height:1.55}.primary{background:linear-gradient(110deg,#7927ba,#d51caa,#4b55d9);border:1px solid #ff8ce9;border-radius:30px;padding:15px 30px;font-weight:900;box-shadow:0 0 25px #a82cff88}
-#game{padding:14px;display:none;flex-direction:column;gap:10px;max-width:1300px;margin:auto}
-#game.active{display:flex}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.brand{font-weight:1000;letter-spacing:.12em;color:#ffc2f3;font-size:22px}.stats{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#1c1031;border:1px solid #6744a0;border-radius:30px;padding:8px 13px;font-size:13px}
-.map-wrap{position:relative;border:1px solid #8c50b8;border-radius:18px;overflow:hidden;background:#10091e;box-shadow:0 0 32px #982dff33}
-canvas{display:block;width:100%;height:auto;touch-action:none}
-.hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#140a25eF;border:1px solid #ff63dd;border-radius:25px;padding:8px 13px;font-size:13px;box-shadow:0 0 15px #f34bdb66}
-.hud{position:absolute;left:12px;top:12px;background:#130a25eF;border:1px solid #72519a;border-radius:12px;padding:8px 12px;font-size:13px}
-.bottom{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-.joy-area{display:flex;align-items:center;gap:12px}.joy{width:124px;height:124px;border-radius:50%;background:radial-gradient(circle,#392451,#160d27);border:2px solid #a66cff;position:relative;touch-action:none;box-shadow:0 0 20px #a34dff55}
-.stick{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ff7be5,#7555ff);box-shadow:0 0 15px #ff42d6;pointer-events:none}
-.action{min-width:145px;background:linear-gradient(110deg,#7927ba,#c322a3);border-color:#ff79e5;font-weight:900}
-.floorBtns{display:flex;gap:6px}.floorBtns button{min-width:42px}.floorBtns button.active{background:#7135a2;border-color:#ff83e8}
-.info{font-size:13px;color:#cbb9e8}
-#taskModal{position:fixed;inset:0;background:#05020bd9;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
-#taskModal.show{display:flex}.taskbox{width:min(560px,100%);background:linear-gradient(145deg,#24113c,#10091e);border:1px solid #bd65e9;border-radius:22px;padding:24px;box-shadow:0 0 45px #9b34ff66}
-.taskbox h2{margin:5px 0 10px;color:#ffd2f6}.taskgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}.taskbtn{min-height:65px}.task-status{min-height:26px;color:#9dffdc;font-weight:700;margin-top:12px}
-#end{align-items:center;justify-content:center;text-align:center;padding:20px}#end .taskbox{width:min(650px,100%)}
-@media(max-width:600px){#game{padding:8px}.joy{width:108px;height:108px}.stick{left:31px;top:31px}.hint{font-size:11px}.taskbox{padding:18px}}
-</style>
-</head>
-<body>
-<section id="home" class="screen active"><div class="home">
-<img class="logo" src="./showtime.svg" alt="ShowTime">
-<div style="letter-spacing:.25em;color:#e6d3ff;font-size:12px">ТВОЯ СЦЕНА · ТВОЯ ІСТОРІЯ · ТВОЯ ПРИГОДА</div>
-<h1>Таємниця театру</h1><p>У театрі ось-ось почнеться прем’єра, але все пішло не за планом! Досліджуй поверхи, спілкуйся з працівниками та виконуй завдання, щоб врятувати виставу.</p>
-<button class="primary" id="start">▶ ПОЧАТИ ГРУ</button>
-<p class="info">Керування: WASD / стрілки або екранний джойстик · E — взаємодія</p></div></section>
-<section id="game" class="screen">
-<header class="top"><div class="brand">🎭 SHOWTIME</div><div class="stats"><span class="pill" id="floorLabel">1 поверх · Фоє</span><span class="pill">⭐ <b id="score">0</b></span><span class="pill">Завдання: <b id="done">0/6</b></span><button id="mapHelp">? Допомога</button></div></header>
-<div class="map-wrap"><canvas id="world" width="1000" height="650" aria-label="Карта театру з видом зверху"></canvas><div class="hud" id="roomHud">ФОЄ · 1 ПОВЕРХ</div><div class="hint" id="hint">Великий театр · 8 кімнат на кожному поверсі</div></div>
-<div class="bottom"><div class="joy-area"><div class="joy" id="joy"><div class="stick" id="stick"></div></div><span class="info">Джойстик<br>або WASD</span></div><div class="floorBtns"><button data-floor="0" class="active">1</button><button data-floor="1">2</button><button data-floor="2">3</button></div><button class="action" id="interact">E · ВЗАЄМОДІЯ</button></div>
-<div class="info">Підійди до персонажа, дверей або сяючої позначки. Поверх можна змінити біля ліфта або кнопками 1–3.</div>
-</section>
-<section id="end" class="screen"><div class="taskbox"><div style="font-size:60px">🌟🎭🌟</div><h1>Прем’єру врятовано!</h1><p>Ти виконав усі завдання, допоміг команді та підготував театр до вистави!</p><h2 id="finalScore">0 балів</h2><button class="primary" id="again">ЗІГРАТИ ЩЕ РАЗ</button></div></section>
-<div id="taskModal"><div class="taskbox"><div class="eyebrow" style="color:#ff9de9;letter-spacing:.18em;font-size:12px">ТЕАТРАЛЬНЕ ЗАВДАННЯ</div><h2 id="taskTitle">Завдання</h2><p id="taskDesc"></p><div id="taskContent"></div><div class="task-status" id="taskStatus"></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:15px"><button id="closeTask">Закрити</button></div></div></div>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#090515;color:#fff;font-family:Inter,Segoe UI,Arial,sans-serif}button{font:inherit;color:#fff;background:#28153f;border:1px solid #8155ad;border-radius:12px;padding:10px 14px;cursor:pointer}button:hover,button.active{background:#63328d;border-color:#ff7be5}.screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18px;gap:12px}.head{width:min(1100px,100%);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{font-weight:1000;letter-spacing:.14em;color:#ffc2f3;font-size:22px}.muted{color:#cbb9e8;font-size:13px}.floors{display:flex;gap:7px;flex-wrap:wrap}.floors button{min-width:105px}.wrap{position:relative;width:min(1100px,100%);border:1px solid #8c50b8;border-radius:18px;overflow:hidden;background:#10091e;box-shadow:0 0 32px #982dff33}canvas{display:block;width:100%;height:auto;touch-action:none}.legend{width:min(1100px,100%);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.joy{width:116px;height:116px;border-radius:50%;border:2px solid #a66cff;background:radial-gradient(circle,#392451,#160d27);position:relative;touch-action:none}.stick{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ff7be5,#7555ff);pointer-events:none}.notice{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#160b27ed;border:1px solid #ff70dd;border-radius:24px;padding:10px 16px;max-width:90vw;text-align:center;font-size:13px;box-shadow:0 0 20px #d53aff66;opacity:0;transition:opacity .2s;pointer-events:none}.notice.show{opacity:1}@media(max-width:600px){.screen{padding:8px}.floors button{min-width:78px;padding:9px 8px}.joy{width:100px;height:100px}.stick{left:27px;top:27px}}
+</style></head><body>
+<main class="screen"><header class="head"><div><div class="brand">🎭 SHOWTIME</div><div class="muted">Великий театр · дослідження карти</div></div><div class="floors"><button data-floor="0" class="active">1 · Фоє</button><button data-floor="1">2 · Актори</button><button data-floor="2">3 · Сцена</button></div></header>
+<div class="wrap"><canvas id="map" width="1100" height="700" aria-label="Ігрова карта театру ShowTime, вигляд зверху"></canvas></div>
+<div class="legend"><div class="muted" id="floorName">1 поверх · Фоє та глядацька зона</div><div class="muted">WASD / стрілки — рух · E — ліфт · На телефоні — джойстик</div></div>
+<div class="controls"><div class="joy" id="joy"><div class="stick" id="stick"></div></div><div class="muted">Пересувай персонажа, заходь у кімнати та досліджуй усі три поверхи.</div><button id="reset">Повернутися до входу</button></div>
+</main><div class="notice" id="notice"></div>
 <script>
-const $=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext("2d");
-const floorNames=["Фоє та гардероб","Гримерні та репетиційна","Закулісся та велика сцена"];
-let floor=0,score=0,done=new Set(),activeTask=null,taskStep=0,keys={},joy={x:0,y:0},joyOn=false,player={x:130,y:330,face:1,speed:3.1},last=0;
-const tasks=[
-{id:"tickets",floor:0,x:790,y:170,icon:"🎟️",name:"Квиткова каса",desc:"Касир загубив квитки. Збери правильний комплект: обери три квитки з потрібними номерами.",type:"pick",items:["Квиток №12","Квиток №08","Квиток №21"],answer:[0,1,2]},
-{id:"wardrobe",floor:0,x:210,y:500,icon:"🧥",name:"Гардероб",desc:"Допоможи гардеробниці знайти потрібні речі для акторів.",type:"pick",items:["🎩 Капелюх","🧣 Шарф","👞 Черевики"],answer:[0,1,2]},
-{id:"makeup",floor:1,x:760,y:170,icon:"💄",name:"Гримерна",desc:"Актор готується до ролі. Розташуй етапи підготовки в правильному порядку.",type:"order",items:["Костюм","Грим","Вихід на сцену"],answer:["Грим","Костюм","Вихід на сцену"]},
-{id:"music",floor:1,x:240,y:490,icon:"🎼",name:"Музична кімната",desc:"Повтори музичну послідовність, натискаючи ноти у правильному порядку.",type:"sequence",items:["♪","♫","♬"],answer:[1,0,2,1]},
-{id:"props",floor:2,x:220,y:180,icon:"🎭",name:"Склад декорацій",desc:"Режисер просить підготувати реквізит для вистави. Обери три потрібні предмети.",type:"pick",items:["🌹 Троянда","🕯️ Підсвічник","🎩 Капелюх"],answer:[0,1,2]},
-{id:"lights",floor:2,x:770,y:480,icon:"💡",name:"Пульт освітлення",desc:"На сцені згасло світло. З'єднай правильні кольори, щоб відновити освітлення.",type:"wires",items:["Рожевий","Блакитний","Фіолетовий"],answer:[2,0,1]}
+const canvas=document.getElementById('map'),c=canvas.getContext('2d'),W=1100,H=700;
+const names=['Фоє та глядацька зона','Акторський поверх','Сцена та закулісся'];
+const rooms=[
+[{n:'КВИТКОВА КАСА',x:45,y:45,w:210,h:190,e:'🎟️',col:'#503064',f:'Віконце касира'},{n:'ГАРДЕРОБ',x:285,y:45,w:210,h:190,e:'🧥',col:'#28536a',f:'Вішалки та стійка'},{n:'БУФЕТ',x:605,y:45,w:210,h:190,e:'☕',col:'#68482f',f:'Столики для гостей'},{n:'ВЕЛИКЕ ФОЄ',x:845,y:45,w:210,h:190,e:'🌿',col:'#34565a',f:'Дивани та афіші'},{n:'ТУАЛЕТИ',x:45,y:465,w:210,h:190,e:'🚻',col:'#31516a',f:'Санвузол'},{n:'КІМНАТА ЗБЕРІГАННЯ',x:285,y:465,w:210,h:190,e:'📦',col:'#4b3c62',f:'Шафи та полиці'},{n:'ГЛЯДАЦЬКИЙ ЗАЛ',x:605,y:465,w:210,h:190,e:'🪑',col:'#64264f',f:'Ряди крісел'},{n:'МАЛА СЦЕНА',x:845,y:465,w:210,h:190,e:'🎭',col:'#59274d',f:'Завіса та куліси'}],
+[{n:'ГРИМЕРНА №1',x:45,y:45,w:210,h:190,e:'💄',col:'#60305d',f:'Дзеркало з лампами'},{n:'ГРИМЕРНА №2',x:285,y:45,w:210,h:190,e:'🪞',col:'#57315f',f:'Гримерний столик'},{n:'КОСТЮМЕРНА',x:605,y:45,w:210,h:190,e:'👗',col:'#5a3b61',f:'Шафи з костюмами'},{n:'КАБІНЕТ РЕЖИСЕРА',x:845,y:45,w:210,h:190,e:'🎬',col:'#304e68',f:'Стіл та сценарії'},{n:'КІМНАТА АКТОРІВ',x:45,y:465,w:210,h:190,e:'🛋️',col:'#3e5263',f:'Зона відпочинку'},{n:'РЕПЕТИЦІЙНА ЗАЛА',x:285,y:465,w:210,h:190,e:'🎭',col:'#4c376b',f:'Простір для репетицій'},{n:'МУЗИЧНА КІМНАТА',x:605,y:465,w:210,h:190,e:'🎹',col:'#354b6a',f:'Піаніно та ноти'},{n:'БАЛКОН',x:845,y:465,w:210,h:190,e:'🪑',col:'#574052',f:'Місця над глядацьким залом'}],
+[{n:'СКЛАД ДЕКОРАЦІЙ',x:45,y:45,w:210,h:190,e:'📦',col:'#4b3e62',f:'Великі декорації'},{n:'КІМНАТА РЕКВІЗИТУ',x:285,y:45,w:210,h:190,e:'🎩',col:'#62462f',f:'Полиці з реквізитом'},{n:'ЗВУКОВА КІМНАТА',x:605,y:45,w:210,h:190,e:'🎚️',col:'#294e67',f:'Звуковий пульт'},{n:'ПУЛЬТ ОСВІТЛЕННЯ',x:845,y:45,w:210,h:190,e:'💡',col:'#5a4d28',f:'Керування світлом'},{n:'ТЕХНІЧНА КІМНАТА',x:45,y:465,w:210,h:190,e:'⚙️',col:'#3c4c5d',f:'Технічні панелі'},{n:'МАЙСТЕРНЯ',x:285,y:465,w:210,h:190,e:'🛠️',col:'#57442e',f:'Робочі столи'},{n:'ЗАКУЛІССЯ',x:605,y:465,w:210,h:190,e:'🎭',col:'#512447',f:'Лаштунки та куліси'},{n:'ВЕЛИКА СЦЕНА',x:845,y:465,w:210,h:190,e:'🎭',col:'#76204f',f:'Головна сцена театру'}]
 ];
-const npcs=[
-{floor:0,x:480,y:230,name:"Касир",emoji:"🧑‍💼",line:"Квитки та гардероб готові? Підійди до сяючих позначок, щоб допомогти."},
-{floor:1,x:480,y:370,name:"Акторка",emoji:"👩‍🎤",line:"Мені потрібна допомога з гримом і музикою. Часу до прем’єри мало!"},
-{floor:2,x:490,y:260,name:"Режисер",emoji:"🎬",line:"Без декорацій та світла вистава не відбудеться. Розраховую на тебе!"}
-];
-const walls=[
-[{x:0,y:0,w:1000,h:28},{x:0,y:622,w:1000,h:28},{x:0,y:0,w:28,h:650},{x:972,y:0,w:28,h:650},{x:330,y:30,w:24,h:210},{x:650,y:30,w:24,h:210},{x:330,y:400,w:24,h:220},{x:650,y:400,w:24,h:220}],
-[{x:0,y:0,w:1000,h:28},{x:0,y:622,w:1000,h:28},{x:0,y:0,w:28,h:650},{x:972,y:0,w:28,h:650},{x:330,y:30,w:24,h:210},{x:650,y:30,w:24,h:210},{x:330,y:400,w:24,h:220},{x:650,y:400,w:24,h:220}],
-[{x:0,y:0,w:1000,h:28},{x:0,y:622,w:1000,h:28},{x:0,y:0,w:28,h:650},{x:972,y:0,w:28,h:650},{x:330,y:30,w:24,h:210},{x:650,y:30,w:24,h:210},{x:330,y:400,w:24,h:220},{x:650,y:400,w:24,h:220}]
-];
-function switchScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
-let mapWalls=[];
-const roomSets=[
-[
-{name:"КВИТКОВА КАСА",x:40,y:45,w:185,h:195,icon:"🎟️",color:"#47245f",furniture:["СТІЙКА","🪟"]},
-{name:"ГАРДЕРОБ",x:240,y:45,w:185,h:195,icon:"🧥",color:"#244b64",furniture:["ВІШАК","🧥"]},
-{name:"БУФЕТ",x:575,y:45,w:185,h:195,icon:"☕",color:"#65452d",furniture:["СТОЛИКИ","☕"]},
-{name:"ГОЛОВНЕ ФОЄ",x:775,y:45,w:185,h:195,icon:"🌿",color:"#3b5260",furniture:["ДИВАНИ","🛋️"]},
-{name:"ТУАЛЕТИ",x:40,y:410,w:185,h:195,icon:"🚻",color:"#31516a",furniture:["","🚻"]},
-{name:"КАМЕРА ЗБЕРІГАННЯ",x:240,y:410,w:185,h:195,icon:"📦",color:"#4b3c62",furniture:["ШАФИ","📦"]},
-{name:"ГЛЯДАЦЬКИЙ ЗАЛ",x:575,y:410,w:185,h:195,icon:"🪑",color:"#64264f",furniture:["РЯДИ КРІСЕЛ","🪑"]},
-{name:"МАЛА СЦЕНА",x:775,y:410,w:185,h:195,icon:"🎭",color:"#59274d",furniture:["ЗАВІСА","🎭"]}
-],
-[
-{name:"ГРИМЕРНА №1",x:40,y:45,w:185,h:195,icon:"💄",color:"#60305d",furniture:["ДЗЕРКАЛО","💄"]},
-{name:"ГРИМЕРНА №2",x:240,y:45,w:185,h:195,icon:"🪞",color:"#57315f",furniture:["ДЗЕРКАЛО","🪞"]},
-{name:"КОСТЮМЕРНА",x:575,y:45,w:185,h:195,icon:"👗",color:"#5a3b61",furniture:["ШАФИ","👗"]},
-{name:"КАБІНЕТ РЕЖИСЕРА",x:775,y:45,w:185,h:195,icon:"🎬",color:"#304e68",furniture:["СТІЛ","🎬"]},
-{name:"КІМНАТА АКТОРІВ",x:40,y:410,w:185,h:195,icon:"🛋️",color:"#3e5263",furniture:["ДИВАН","🛋️"]},
-{name:"РЕПЕТИЦІЙНА ЗАЛА",x:240,y:410,w:185,h:195,icon:"🎭",color:"#4c376b",furniture:["МІНІСЦЕНА","🎭"]},
-{name:"МУЗИЧНА КІМНАТА",x:575,y:410,w:185,h:195,icon:"🎹",color:"#354b6a",furniture:["ПІАНІНО","🎹"]},
-{name:"БАЛКОН",x:775,y:410,w:185,h:195,icon:"🪑",color:"#574052",furniture:["РЯДИ КРІСЕЛ","🪑"]}
-],
-[
-{name:"СКЛАД ДЕКОРАЦІЙ",x:40,y:45,w:185,h:195,icon:"📦",color:"#4b3e62",furniture:["ЯЩИКИ","📦"]},
-{name:"КІМНАТА РЕКВІЗИТУ",x:240,y:45,w:185,h:195,icon:"🎩",color:"#62462f",furniture:["ПОЛИЦІ","🎩"]},
-{name:"ЗВУКОВА КІМНАТА",x:575,y:45,w:185,h:195,icon:"🎚️",color:"#294e67",furniture:["МІКШЕР","🎚️"]},
-{name:"ПУЛЬТ ОСВІТЛЕННЯ",x:775,y:45,w:185,h:195,icon:"💡",color:"#5a4d28",furniture:["ПУЛЬТ","💡"]},
-{name:"ТЕХНІЧНА КІМНАТА",x:40,y:410,w:185,h:195,icon:"⚙️",color:"#3c4c5d",furniture:["ПАНЕЛІ","⚙️"]},
-{name:"МАЙСТЕРНЯ",x:240,y:410,w:185,h:195,icon:"🛠️",color:"#57442e",furniture:["ІНСТРУМЕНТИ","🛠️"]},
-{name:"ЗАКУЛІССЯ",x:575,y:410,w:185,h:195,icon:"🎭",color:"#512447",furniture:["ЛАШТУНКИ","🎭"]},
-{name:"ВЕЛИКА СЦЕНА",x:775,y:410,w:185,h:195,icon:"🎭",color:"#76204f",furniture:["ЗАВІСА","🎭"]}
-]];
+let floor=0,player={x:550,y:350,face:1},keys={},joy={x:0,y:0},joyDown=false,blocks=[],lastNotice=0;
+function wall(x,y,w,h){blocks.push({x,y,w,h});c.fillStyle='#a78bbd';c.shadowColor='#d49cff';c.shadowBlur=5;c.fillRect(x,y,w,h);c.shadowBlur=0}
 function drawRoom(t){
- const g=ctx.createLinearGradient(0,0,0,650);g.addColorStop(0,"#211333");g.addColorStop(1,"#0d0818");ctx.fillStyle=g;ctx.fillRect(0,0,1000,650);
- for(let y=28;y<622;y+=32)for(let x=28;x<972;x+=32){ctx.fillStyle=((x/32+y/32)%2)?"#21152f":"#1b1128";ctx.fillRect(x,y,30,30)}
- mapWalls=[];
- const addWall=(x,y,w,h)=>{mapWalls.push({x,y,w,h});ctx.fillStyle="#8e70aa";ctx.shadowColor="#c78cff";ctx.shadowBlur=5;ctx.fillRect(x,y,w,h);ctx.shadowBlur=0};
- // Outer perimeter
- addWall(20,20,960,12);addWall(20,618,960,12);addWall(20,20,12,610);addWall(968,20,12,610);
- // Broad cross-shaped corridors connect all eight rooms
- ctx.fillStyle="#302044";ctx.fillRect(32,252,936,148);ctx.fillRect(438,32,124,586);
- ctx.strokeStyle="#65477e";ctx.lineWidth=2;ctx.strokeRect(32,252,936,148);ctx.strokeRect(438,32,124,586);
- // Room floors, furniture and door gaps facing the cross corridor
- roomSets[floor].forEach((r,i)=>{
-   ctx.fillStyle=r.color;ctx.globalAlpha=.9;ctx.fillRect(r.x,r.y,r.w,r.h);ctx.globalAlpha=1;
-   for(let yy=r.y+12;yy<r.y+r.h-8;yy+=24){ctx.strokeStyle="#ffffff12";ctx.beginPath();ctx.moveTo(r.x+8,yy);ctx.lineTo(r.x+r.w-8,yy);ctx.stroke()}
-   const doorX=r.x+r.w/2-27,doorW=54;
-   if(r.y<300){
-     addWall(r.x,r.y,r.w,8);addWall(r.x,r.y,8,r.h);addWall(r.x+r.w-8,r.y,8,r.h);
-     addWall(r.x,r.y+r.h-8,doorX-r.x,8);addWall(doorX+doorW,r.y+r.h-8,r.x+r.w-doorX-doorW,8);
-     ctx.fillStyle="#62e7ff";ctx.fillRect(doorX,r.y+r.h-5,doorW,5);
-   }else{
-     addWall(r.x,r.y,r.w,8);addWall(r.x,r.y,8,r.h);addWall(r.x+r.w-8,r.y,8,r.h);
-     addWall(r.x,r.y+r.h-8,r.w,8);
-     ctx.fillStyle="#62e7ff";ctx.fillRect(doorX,r.y,doorW,5);
-     // doorway opening through the top wall
-     mapWalls=mapWalls.filter(w=>!(w.y===r.y&&w.x===r.x&&w.w===r.w));
-     // redraw top wall as two solid sections around the doorway
-     addWall(r.x,r.y,doorX-r.x,8);addWall(doorX+doorW,r.y,r.x+r.w-doorX-doorW,8);
-   }
-   ctx.strokeStyle="#e4b7ff";ctx.lineWidth=2;ctx.strokeRect(r.x+12,r.y+12,r.w-24,r.h-24);
-   ctx.fillStyle="#fff0ff";ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.fillText(r.name,r.x+r.w/2,r.y+31);
-   ctx.font="38px Arial";ctx.fillText(r.icon,r.x+r.w/2,r.y+92);
-   ctx.fillStyle="#d8c8ed";ctx.font="10px Arial";ctx.fillText(r.furniture[0],r.x+r.w/2,r.y+125);
-   ctx.fillStyle="#ffffff18";ctx.fillRect(r.x+30,r.y+143,r.w-60,24);
-   ctx.font="18px Arial";ctx.fillText(r.furniture[1],r.x+r.w/2,r.y+163);
+ blocks=[];let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#241533');g.addColorStop(1,'#0d0818');c.fillStyle=g;c.fillRect(0,0,W,H);
+ for(let y=20;y<H-20;y+=32)for(let x=20;x<W-20;x+=32){c.fillStyle=((x+y)/32)%2?'#21152f':'#1b1128';c.fillRect(x,y,30,30)}
+ // wide central hall, side corridor and cross passage
+ c.fillStyle='#352449';c.fillRect(25,260,1050,170);c.fillRect(500,25,100,650);c.strokeStyle='#76538e';c.lineWidth=2;c.strokeRect(25,260,1050,170);c.strokeRect(500,25,100,650);
+ // Outer walls
+ wall(15,15,1070,12);wall(15,673,1070,12);wall(15,15,12,670);wall(1073,15,12,670);
+ rooms[floor].forEach((r,i)=>{
+ c.fillStyle=r.col;c.fillRect(r.x,r.y,r.w,r.h);
+ for(let yy=r.y+12;yy<r.y+r.h-8;yy+=25){c.strokeStyle='#ffffff13';c.beginPath();c.moveTo(r.x+10,yy);c.lineTo(r.x+r.w-10,yy);c.stroke()}
+ const dx=r.x+r.w/2-30,dw=60;
+ // walls and a doorway facing the hall
+ if(r.y<300){wall(r.x,r.y,r.w,8);wall(r.x,r.y,8,r.h);wall(r.x+r.w-8,r.y,8,r.h);wall(r.x,r.y+r.h-8,dx-r.x,8);wall(dx+dw,r.y+r.h-8,r.x+r.w-dx-dw,8);c.fillStyle='#65eaff';c.fillRect(dx,r.y+r.h-5,dw,5)}
+ else{wall(r.x,r.y,r.w,8);wall(r.x,r.y,8,r.h);wall(r.x+r.w-8,r.y,8,r.h);wall(r.x,r.y+r.h-8,r.w,8);c.fillStyle='#65eaff';c.fillRect(dx,r.y,dw,5);blocks=blocks.filter(b=>!(b.x===r.x&&b.y===r.y&&b.w===r.w));wall(r.x,r.y,dx-r.x,8);wall(dx+dw,r.y,r.x+r.w-dx-dw,8)}
+ c.strokeStyle='#e7c5ff';c.lineWidth=2;c.strokeRect(r.x+13,r.y+13,r.w-26,r.h-26);
+ c.textAlign='center';c.fillStyle='#fff0ff';c.font='bold 13px Arial';c.fillText(r.n,r.x+r.w/2,r.y+34);
+ c.font='43px Arial';c.fillText(r.e,r.x+r.w/2,r.y+103);
+ c.fillStyle='#eadcf6';c.font='11px Arial';c.fillText(r.f,r.x+r.w/2,r.y+143);
+ // decorative furniture blocks
+ c.fillStyle='#ffffff20';c.fillRect(r.x+35,r.y+158,r.w-70,16);
  });
- // Corridor wayfinding and central elevator
- ctx.fillStyle="#d7c5eb";ctx.font="bold 13px Arial";ctx.textAlign="center";
- ctx.fillText("ЦЕНТРАЛЬНИЙ КОРИДОР",500,270);ctx.fillText("ЦЕНТРАЛЬНИЙ КОРИДОР",500,390);
- ctx.fillStyle="#170d25";ctx.fillRect(455,285,90,90);ctx.strokeStyle="#72eaff";ctx.lineWidth=3;ctx.strokeRect(455,285,90,90);
- ctx.font="36px Arial";ctx.fillText("🛗",500,329);ctx.fillStyle="#c9f6ff";ctx.font="10px Arial";ctx.fillText("ЛІФТ",500,350);
- // Staircases at both ends of the central hall
- [70,890].forEach(x=>{ctx.fillStyle="#4b3263";ctx.fillRect(x,294,44,62);ctx.strokeStyle="#b58bdb";ctx.strokeRect(x,294,44,62);for(let yy=304;yy<350;yy+=10){ctx.beginPath();ctx.moveTo(x+5,yy);ctx.lineTo(x+39,yy);ctx.stroke()}ctx.font="17px Arial";ctx.fillStyle="#fff";ctx.fillText("↕",x+22,324)});
- // Highlight task stations
- tasks.filter(a=>a.floor===floor&&!done.has(a.id)).forEach(a=>{const pulse=1+Math.sin(t/250)*.12;ctx.save();ctx.translate(a.x,a.y);ctx.scale(pulse,pulse);ctx.shadowColor="#ff48dc";ctx.shadowBlur=24;ctx.fillStyle="#301448";ctx.strokeStyle="#ff65df";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,29,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.font="27px Arial";ctx.textAlign="center";ctx.fillText(a.icon,0,9);ctx.restore()});
- npcs.filter(n=>n.floor===floor).forEach(n=>{ctx.font="28px Arial";ctx.textAlign="center";ctx.fillText(n.emoji,n.x,n.y);ctx.fillStyle="#fff";ctx.font="12px Arial";ctx.fillText(n.name,n.x,n.y+16)});
- // Player sprite
- const moving=keys.ArrowLeft||keys.ArrowRight||keys.ArrowUp||keys.ArrowDown||keys.w||keys.a||keys.s||keys.d||Math.abs(joy.x)+Math.abs(joy.y)>.1;
- const bob=moving?Math.sin(t/55)*3:Math.sin(t/280)*1.2,leg=moving?Math.sin(t/65)*6:0;
- ctx.save();ctx.translate(player.x,player.y+bob);ctx.scale(player.face,1);
- ctx.fillStyle="#5d267f";ctx.beginPath();ctx.roundRect(-23,-23,15,30,7);ctx.fill();
- ctx.strokeStyle="#bd70ff";ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-8,14);ctx.lineTo(-10+leg,24);ctx.moveTo(9,14);ctx.lineTo(11-leg,24);ctx.stroke();
- ctx.shadowColor="#b64cff";ctx.shadowBlur=20;ctx.fillStyle="#8b35c9";ctx.strokeStyle="#f4a5ff";ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-19,-34,38,53,16);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
- const v=ctx.createLinearGradient(-12,-25,15,-8);v.addColorStop(0,"#efffff");v.addColorStop(.5,"#67dfff");v.addColorStop(1,"#3864b9");ctx.fillStyle=v;ctx.strokeStyle="#d7f7ff";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-12,-26,28,16,8);ctx.fill();ctx.stroke();ctx.restore();
+ // lift and stairwells
+ c.fillStyle='#170d25';c.fillRect(510,300,80,90);c.strokeStyle='#6deaff';c.lineWidth=3;c.strokeRect(510,300,80,90);c.font='38px Arial';c.textAlign='center';c.fillText('🛗',550,344);c.font='11px Arial';c.fillStyle='#c9f6ff';c.fillText('ЛІФТ · E',550,370);
+ [75,925].forEach(x=>{c.fillStyle='#4b3263';c.fillRect(x,310,50,65);c.strokeStyle='#c49be8';c.strokeRect(x,310,50,65);for(let yy=320;yy<370;yy+=10){c.beginPath();c.moveTo(x+5,yy);c.lineTo(x+45,yy);c.stroke()}c.fillStyle='#fff';c.font='17px Arial';c.fillText('↕',x+25,350)});
+ // wayfinding
+ c.fillStyle='#e6d7f4';c.font='bold 13px Arial';c.fillText('ЦЕНТРАЛЬНИЙ ХОЛ',550,282);c.fillText('ГАЛЕРЕЯ ТЕАТРУ',550,415);
+ // player
+ const moving=Object.values(keys).some(Boolean)||Math.abs(joy.x)+Math.abs(joy.y)>.1,bob=moving?Math.sin(t/55)*3:0;
+ c.save();c.translate(player.x,player.y+bob);c.scale(player.face,1);c.shadowColor='#c44cff';c.shadowBlur=18;c.fillStyle='#8b35c9';c.strokeStyle='#f4a5ff';c.lineWidth=3;c.beginPath();c.roundRect(-17,-27,34,48,14);c.fill();c.stroke();c.shadowBlur=0;c.fillStyle='#67dfff';c.strokeStyle='#e4faff';c.beginPath();c.roundRect(-10,-19,24,14,7);c.fill();c.stroke();c.fillStyle='#bd70ff';c.fillRect(-12,18,9,10);c.fillRect(4,18,9,10);c.restore();
 }
-function blocked(x,y){
- if(x<40||x>960||y<40||y>610)return true;
- const radius=13;
- return mapWalls.some(w=>x+radius>w.x&&x-radius<w.x+w.w&&y+radius>w.y&&y-radius<w.y+w.h);
-}
-function move(dx,dy){const n=Math.hypot(dx,dy)||1;dx=dx/n*player.speed;dy=dy/n*player.speed;const nx=player.x+dx,ny=player.y+dy;if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny;if(dx)player.face=dx<0?-1:1}
-function loop(t){if($("game").classList.contains("active")){const dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+joy.x;const dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)+joy.y;if(dx||dy)move(dx,dy);drawRoom(t);updateHint()}requestAnimationFrame(loop)}
-function updateHint(){const task=tasks.find(a=>a.floor===floor&&!done.has(a.id)&&Math.hypot(player.x-a.x,player.y-a.y)<65);const npc=npcs.find(a=>a.floor===floor&&Math.hypot(player.x-a.x,player.y-a.y)<55);const elevator=Math.hypot(player.x-500,player.y-325)<90;$("hint").textContent=task?"Натисни E — "+task.name:npc?"Натисни E — поговорити з "+npc.name:elevator?"Натисни E або 1–3, щоб змінити поверх":"Досліджуй 8 кімнат, коридори та центральний хол";$("roomHud").textContent=floorNames[floor].toUpperCase()+" · "+(floor+1)+" ПОВЕРХ"}
-function nearest(){const task=tasks.find(a=>a.floor===floor&&!done.has(a.id)&&Math.hypot(player.x-a.x,player.y-a.y)<70);if(task)return{type:"task",item:task};const npc=npcs.find(a=>a.floor===floor&&Math.hypot(player.x-a.x,player.y-a.y)<60);if(npc)return{type:"npc",item:npc};if(Math.hypot(player.x-500,player.y-325)<100)return{type:"lift"};return null}
-function interact(){if($("taskModal").classList.contains("show"))return;const n=nearest();if(!n)return;if(n.type==="task")openTask(n.item);else if(n.type==="npc"){showModal("Розмова з "+n.item.name,n.item.line,"<p>Поговори з працівниками театру — вони підказують, де шукати завдання.</p>")}else changeFloor((floor+1)%3)}
-function changeFloor(f){floor=f;player.x=500;player.y=430;document.querySelectorAll("[data-floor]").forEach(b=>b.classList.toggle("active",+b.dataset.floor===floor));$("floorLabel").textContent=(floor+1)+" поверх · "+floorNames[floor]}
-function showModal(title,desc,content){$("taskTitle").textContent=title;$("taskDesc").textContent=desc;$("taskContent").innerHTML=content;$("taskStatus").textContent="";$("taskModal").classList.add("show")}
-function openTask(task){activeTask=task;taskStep=0;let content="";
-if(task.type==="pick"){content='<div class="taskgrid">'+task.items.map((v,i)=>'<button class="taskbtn" data-pick="'+i+'">'+v+'</button>').join("")+'</div>';showModal(task.name,task.desc,content);document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{if(b.disabled)return;b.disabled=true;b.textContent="✓ "+b.textContent;taskStep++;$("taskStatus").textContent="Зібрано: "+taskStep+" / 3";if(taskStep===3)completeTask()})}
-if(task.type==="order"){content='<div class="taskgrid">'+task.items.map(v=>'<button class="taskbtn" data-order="'+v+'">'+v+'</button>').join("")+'</div>';showModal(task.name,task.desc,content);let chosen=[];document.querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>{chosen.push(b.dataset.order);b.disabled=true;b.textContent="✓ "+b.textContent;if(chosen.length===3){if(chosen.join("|")==task.answer.join("|")){$("taskStatus").textContent="Чудово! Порядок правильний.";completeTask()}else{$("taskStatus").textContent="Не зовсім. Спробуй ще раз." ;setTimeout(()=>openTask(task),900)}}})}
-if(task.type==="sequence"){showModal(task.name,task.desc,'<div class="taskgrid">'+task.items.map((v,i)=>'<button class="taskbtn" data-note="'+i+'" style="font-size:26px">'+v+'</button>').join("")+'</div>');document.querySelectorAll("[data-note]").forEach(b=>b.onclick=()=>{const i=+b.dataset.note;if(i===task.answer[taskStep]){taskStep++;$("taskStatus").textContent="Нота "+taskStep+" / 4 — правильно!";if(taskStep===4)completeTask()}else{taskStep=0;$("taskStatus").textContent="Мелодія збилася. Почни спочатку."}})}
-if(task.type==="wires"){showModal(task.name,task.desc,'<div class="taskgrid">'+task.items.map((v,i)=>'<button class="taskbtn" data-wire="'+i+'">● '+v+'</button>').join("")+'</div>');document.querySelectorAll("[data-wire]").forEach(b=>b.onclick=()=>{const i=+b.dataset.wire;if(i===task.answer[taskStep]){b.disabled=true;b.textContent="✓ "+task.items[i];taskStep++;$("taskStatus").textContent="Лінія "+taskStep+" / 3 підключена";if(taskStep===3)completeTask()}else{$("taskStatus").textContent="Цей кабель не підходить. Спробуй інший."}})}
-}
-function completeTask(){if(!activeTask||done.has(activeTask.id))return;done.add(activeTask.id);score+=50;$("score").textContent=score;$("done").textContent=done.size+"/6";$("taskStatus").textContent="Завдання виконано! +50 балів 🎉";$("taskContent").innerHTML='<div style="font-size:48px;text-align:center">✨🎭✨</div><p style="text-align:center">Чудова робота! Театр стає ближчим до прем’єри.</p>';if(done.size===tasks.length){setTimeout(()=>{$("taskModal").classList.remove("show");$("finalScore").textContent=score+" балів";switchScreen("end")},1300)}}
-function start(){floor=0;score=0;done.clear();player.x=130;player.y=330;$("score").textContent="0";$("done").textContent="0/6";$("taskModal").classList.remove("show");switchScreen("game");changeFloor(0)}
-$("start").onclick=start;$("again").onclick=start;$("interact").onclick=interact;$("closeTask").onclick=()=>{$("taskModal").classList.remove("show")};$("mapHelp").onclick=()=>showModal("Як грати","Досліджуй театр у вільному режимі.",'<p>• Рухайся клавішами WASD або стрілками.</p><p>• На телефоні користуйся джойстиком.</p><p>• Підійди до рожевої мітки чи працівника та натисни E.</p><p>• Біля ліфта натисни E або кнопку потрібного поверху.</p><p>• Виконай усі 6 завдань, щоб урятувати прем’єру.</p>');
-document.querySelectorAll("[data-floor]").forEach(b=>b.onclick=()=>changeFloor(+b.dataset.floor));
-window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys[k]=true;if(k==="e"||k===" ")interact();if(k==="1"||k==="2"||k==="3")changeFloor(+k-1)});
-window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
-const joyEl=$("joy"),stick=$("stick");function setJoy(e){const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=(e.clientX-cx)/(r.width*.34),y=(e.clientY-cy)/(r.height*.34),m=Math.hypot(x,y);if(m>1){x/=m;y/=m}joy.x=x;joy.y=y;stick.style.transform="translate("+x*31+"px,"+y*31+"px)"}joyEl.addEventListener("pointerdown",e=>{joyOn=true;joyEl.setPointerCapture(e.pointerId);setJoy(e)});joyEl.addEventListener("pointermove",e=>{if(joyOn)setJoy(e)});function endJoy(){joyOn=false;joy.x=0;joy.y=0;stick.style.transform="translate(0,0)"}joyEl.addEventListener("pointerup",endJoy);joyEl.addEventListener("pointercancel",endJoy);
+function blocked(x,y){if(x<30||x>1070||y<30||y>670)return true;let rad=12;return blocks.some(b=>x+rad>b.x&&x-rad<b.x+b.w&&y+rad>b.y&&y-rad<b.y+b.h)}
+function move(dx,dy){let m=Math.hypot(dx,dy)||1;dx=dx/m*3.5;dy=dy/m*3.5;let nx=player.x+dx,ny=player.y+dy;if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny;if(dx)player.face=dx<0?-1:1}
+function say(s){let el=document.getElementById('notice');el.textContent=s;el.classList.add('show');clearTimeout(lastNotice);lastNotice=setTimeout(()=>el.classList.remove('show'),1700)}
+function setFloor(n){floor=n;player.x=550;player.y=430;document.querySelectorAll('[data-floor]').forEach(b=>b.classList.toggle('active',+b.dataset.floor===n));document.getElementById('floorName').textContent=(n+1)+' поверх · '+names[n];say('Ти перейшов: '+names[n])}
+function interact(){if(Math.hypot(player.x-550,player.y-345)<95)setFloor((floor+1)%3);else say('Знайди ліфт у центральному холі, щоб змінити поверх.')}
+function loop(t){let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+joy.x,dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)+joy.y;if(dx||dy)move(dx,dy);drawRoom(t);requestAnimationFrame(loop)}
+document.querySelectorAll('[data-floor]').forEach(b=>b.onclick=()=>setFloor(+b.dataset.floor));document.getElementById('reset').onclick=()=>{player.x=550;player.y=350;say('Ти повернувся до центрального холу.')};
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e')interact();if(k==='1'||k==='2'||k==='3')setFloor(+k-1)});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const joyEl=document.getElementById('joy'),stick=document.getElementById('stick');function joyMove(e){let r=joyEl.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width*.34),y=(e.clientY-r.top-r.height/2)/(r.height*.34),m=Math.hypot(x,y);if(m>1){x/=m;y/=m}joy.x=x;joy.y=y;stick.style.transform='translate('+x*31+'px,'+y*31+'px)'}function joyEnd(){joyDown=false;joy.x=0;joy.y=0;stick.style.transform='translate(0,0)'}joyEl.addEventListener('pointerdown',e=>{joyDown=true;joyEl.setPointerCapture(e.pointerId);joyMove(e)});joyEl.addEventListener('pointermove',e=>{if(joyDown)joyMove(e)});joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
 requestAnimationFrame(loop);
 </script></body></html>
