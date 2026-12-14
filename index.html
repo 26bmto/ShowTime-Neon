@@ -42,7 +42,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <p class="info">Керування: WASD / стрілки або екранний джойстик · E — взаємодія</p></div></section>
 <section id="game" class="screen">
 <header class="top"><div class="brand">🎭 SHOWTIME</div><div class="stats"><span class="pill" id="floorLabel">1 поверх · Фоє</span><span class="pill">⭐ <b id="score">0</b></span><span class="pill">Завдання: <b id="done">0/6</b></span><button id="mapHelp">? Допомога</button></div></header>
-<div class="map-wrap"><canvas id="world" width="1000" height="650" aria-label="Карта театру з видом зверху"></canvas><div class="hud" id="roomHud">ФОЄ · 1 ПОВЕРХ</div><div class="hint" id="hint">Досліджуй театр і шукай позначки завдань</div></div>
+<div class="map-wrap"><canvas id="world" width="1000" height="650" aria-label="Карта театру з видом зверху"></canvas><div class="hud" id="roomHud">ФОЄ · 1 ПОВЕРХ</div><div class="hint" id="hint">Великий театр · 8 кімнат на кожному поверсі</div></div>
 <div class="bottom"><div class="joy-area"><div class="joy" id="joy"><div class="stick" id="stick"></div></div><span class="info">Джойстик<br>або WASD</span></div><div class="floorBtns"><button data-floor="0" class="active">1</button><button data-floor="1">2</button><button data-floor="2">3</button></div><button class="action" id="interact">E · ВЗАЄМОДІЯ</button></div>
 <div class="info">Підійди до персонажа, дверей або сяючої позначки. Поверх можна змінити біля ліфта або кнопками 1–3.</div>
 </section>
@@ -71,32 +71,84 @@ const walls=[
 [{x:0,y:0,w:1000,h:28},{x:0,y:622,w:1000,h:28},{x:0,y:0,w:28,h:650},{x:972,y:0,w:28,h:650},{x:330,y:30,w:24,h:210},{x:650,y:30,w:24,h:210},{x:330,y:400,w:24,h:220},{x:650,y:400,w:24,h:220}]
 ];
 function switchScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+let mapWalls=[];
+const roomSets=[
+[
+{name:"КВИТКОВА КАСА",x:40,y:45,w:185,h:195,icon:"🎟️",color:"#47245f",furniture:["СТІЙКА","🪟"]},
+{name:"ГАРДЕРОБ",x:240,y:45,w:185,h:195,icon:"🧥",color:"#244b64",furniture:["ВІШАК","🧥"]},
+{name:"БУФЕТ",x:575,y:45,w:185,h:195,icon:"☕",color:"#65452d",furniture:["СТОЛИКИ","☕"]},
+{name:"ГОЛОВНЕ ФОЄ",x:775,y:45,w:185,h:195,icon:"🌿",color:"#3b5260",furniture:["ДИВАНИ","🛋️"]},
+{name:"ТУАЛЕТИ",x:40,y:410,w:185,h:195,icon:"🚻",color:"#31516a",furniture:["","🚻"]},
+{name:"КАМЕРА ЗБЕРІГАННЯ",x:240,y:410,w:185,h:195,icon:"📦",color:"#4b3c62",furniture:["ШАФИ","📦"]},
+{name:"ГЛЯДАЦЬКИЙ ЗАЛ",x:575,y:410,w:185,h:195,icon:"🪑",color:"#64264f",furniture:["РЯДИ КРІСЕЛ","🪑"]},
+{name:"МАЛА СЦЕНА",x:775,y:410,w:185,h:195,icon:"🎭",color:"#59274d",furniture:["ЗАВІСА","🎭"]}
+],
+[
+{name:"ГРИМЕРНА №1",x:40,y:45,w:185,h:195,icon:"💄",color:"#60305d",furniture:["ДЗЕРКАЛО","💄"]},
+{name:"ГРИМЕРНА №2",x:240,y:45,w:185,h:195,icon:"🪞",color:"#57315f",furniture:["ДЗЕРКАЛО","🪞"]},
+{name:"КОСТЮМЕРНА",x:575,y:45,w:185,h:195,icon:"👗",color:"#5a3b61",furniture:["ШАФИ","👗"]},
+{name:"КАБІНЕТ РЕЖИСЕРА",x:775,y:45,w:185,h:195,icon:"🎬",color:"#304e68",furniture:["СТІЛ","🎬"]},
+{name:"КІМНАТА АКТОРІВ",x:40,y:410,w:185,h:195,icon:"🛋️",color:"#3e5263",furniture:["ДИВАН","🛋️"]},
+{name:"РЕПЕТИЦІЙНА ЗАЛА",x:240,y:410,w:185,h:195,icon:"🎭",color:"#4c376b",furniture:["МІНІСЦЕНА","🎭"]},
+{name:"МУЗИЧНА КІМНАТА",x:575,y:410,w:185,h:195,icon:"🎹",color:"#354b6a",furniture:["ПІАНІНО","🎹"]},
+{name:"БАЛКОН",x:775,y:410,w:185,h:195,icon:"🪑",color:"#574052",furniture:["РЯДИ КРІСЕЛ","🪑"]}
+],
+[
+{name:"СКЛАД ДЕКОРАЦІЙ",x:40,y:45,w:185,h:195,icon:"📦",color:"#4b3e62",furniture:["ЯЩИКИ","📦"]},
+{name:"КІМНАТА РЕКВІЗИТУ",x:240,y:45,w:185,h:195,icon:"🎩",color:"#62462f",furniture:["ПОЛИЦІ","🎩"]},
+{name:"ЗВУКОВА КІМНАТА",x:575,y:45,w:185,h:195,icon:"🎚️",color:"#294e67",furniture:["МІКШЕР","🎚️"]},
+{name:"ПУЛЬТ ОСВІТЛЕННЯ",x:775,y:45,w:185,h:195,icon:"💡",color:"#5a4d28",furniture:["ПУЛЬТ","💡"]},
+{name:"ТЕХНІЧНА КІМНАТА",x:40,y:410,w:185,h:195,icon:"⚙️",color:"#3c4c5d",furniture:["ПАНЕЛІ","⚙️"]},
+{name:"МАЙСТЕРНЯ",x:240,y:410,w:185,h:195,icon:"🛠️",color:"#57442e",furniture:["ІНСТРУМЕНТИ","🛠️"]},
+{name:"ЗАКУЛІССЯ",x:575,y:410,w:185,h:195,icon:"🎭",color:"#512447",furniture:["ЛАШТУНКИ","🎭"]},
+{name:"ВЕЛИКА СЦЕНА",x:775,y:410,w:185,h:195,icon:"🎭",color:"#76204f",furniture:["ЗАВІСА","🎭"]}
+]];
 function drawRoom(t){
- const g=ctx.createLinearGradient(0,0,0,650);g.addColorStop(0,"#24143a");g.addColorStop(1,"#10091d");ctx.fillStyle=g;ctx.fillRect(0,0,1000,650);
- // floor tiles
- for(let y=28;y<622;y+=48)for(let x=28;x<972;x+=48){ctx.fillStyle=((x+y)/48)%2?"#26163a":"#211330";ctx.fillRect(x,y,46,46);ctx.strokeStyle="#54356b";ctx.globalAlpha=.28;ctx.strokeRect(x,y,46,46);ctx.globalAlpha=1}
- const roomTitles=floor===0?["КАСА ТА ФОЄ","ГАРДЕРОБ","ЗАЛ ДЛЯ ГЛЯДАЧІВ"]:floor===1?["ГРИМЕРНА","РЕПЕТИЦІЙНА","МУЗИЧНА КІМНАТА"]:["СКЛАД РЕКВІЗИТУ","ЗАКУЛІССЯ","ВЕЛИКА СЦЕНА"];
- const roomColors=["#4a1e62","#193d5b","#51204f"];
- for(let i=0;i<3;i++){const x=[45,365,685][i];ctx.fillStyle=roomColors[i];ctx.globalAlpha=.34;ctx.fillRect(x,48,270,540);ctx.globalAlpha=1;ctx.strokeStyle="#9866bd";ctx.lineWidth=3;ctx.strokeRect(x,48,270,540);ctx.fillStyle="#f4dfff";ctx.font="bold 17px Arial";ctx.textAlign="center";ctx.fillText(roomTitles[i],x+135,78);
- // furniture
- if(i===0){ctx.fillStyle="#70418b";ctx.fillRect(x+45,130,180,65);ctx.fillStyle="#e9b5ff";ctx.font="32px Arial";ctx.fillText(floor===0?"🎟️":floor===1?"💄":"📦",x+135,174)}
- if(i===1){ctx.fillStyle="#314b75";ctx.fillRect(x+45,130,180,65);ctx.font="32px Arial";ctx.fillText(floor===0?"🧥":floor===1?"🎭":"🎬",x+135,174)}
- if(i===2){ctx.fillStyle="#61315e";ctx.fillRect(x+45,130,180,65);ctx.font="32px Arial";ctx.fillText(floor===0?"🪑":floor===1?"🎹":"🎭",x+135,174)}
- }
- // corridors and central lift
- ctx.fillStyle="#120b20";ctx.fillRect(345,28,310,594);ctx.fillStyle="#3b2452";ctx.fillRect(435,260,130,130);ctx.strokeStyle="#70dfff";ctx.lineWidth=3;ctx.strokeRect(435,260,130,130);
- ctx.font="40px Arial";ctx.textAlign="center";ctx.fillText("🛗",500,316);ctx.fillStyle="#c5f5ff";ctx.font="13px Arial";ctx.fillText("ЛІФТ · ПОВЕРХИ",500,350);
- // doorways
- ctx.fillStyle="#65dfff";for(const y of [165,485]){ctx.fillRect(326,y,32,5);ctx.fillRect(642,y,32,5)}
- // stage curtain on top floor
- if(floor===2){ctx.fillStyle="#78164e";ctx.fillRect(710,300,220,170);ctx.fillStyle="#ff5bc9";ctx.fillRect(710,300,220,12);ctx.font="54px Arial";ctx.fillText("🎭",820,410)}
- // task stations
- tasks.filter(a=>a.floor===floor&&!done.has(a.id)).forEach(a=>{const pulse=1+Math.sin(t/250)*.15;ctx.save();ctx.translate(a.x,a.y);ctx.scale(pulse,pulse);ctx.shadowColor="#ff48dc";ctx.shadowBlur=25;ctx.fillStyle="#301448";ctx.strokeStyle="#ff65df";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,31,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.font="29px Arial";ctx.textAlign="center";ctx.fillText(a.icon,0,10);ctx.restore();ctx.fillStyle="#ffe0fa";ctx.font="12px Arial";ctx.fillText(a.name,a.x,a.y+48)});
- // NPCs
- npcs.filter(n=>n.floor===floor).forEach(n=>{ctx.font="30px Arial";ctx.textAlign="center";ctx.fillText(n.emoji,n.x,n.y);ctx.fillStyle="#fff";ctx.font="12px Arial";ctx.fillText(n.name,n.x,n.y+16)});
- // elevator label and floor indicator
- ctx.fillStyle="#a8efff";ctx.font="12px Arial";ctx.fillText("E / ЛІФТ",500,410);
- // player
+ const g=ctx.createLinearGradient(0,0,0,650);g.addColorStop(0,"#211333");g.addColorStop(1,"#0d0818");ctx.fillStyle=g;ctx.fillRect(0,0,1000,650);
+ for(let y=28;y<622;y+=32)for(let x=28;x<972;x+=32){ctx.fillStyle=((x/32+y/32)%2)?"#21152f":"#1b1128";ctx.fillRect(x,y,30,30)}
+ mapWalls=[];
+ const addWall=(x,y,w,h)=>{mapWalls.push({x,y,w,h});ctx.fillStyle="#8e70aa";ctx.shadowColor="#c78cff";ctx.shadowBlur=5;ctx.fillRect(x,y,w,h);ctx.shadowBlur=0};
+ // Outer perimeter
+ addWall(20,20,960,12);addWall(20,618,960,12);addWall(20,20,12,610);addWall(968,20,12,610);
+ // Broad cross-shaped corridors connect all eight rooms
+ ctx.fillStyle="#302044";ctx.fillRect(32,252,936,148);ctx.fillRect(438,32,124,586);
+ ctx.strokeStyle="#65477e";ctx.lineWidth=2;ctx.strokeRect(32,252,936,148);ctx.strokeRect(438,32,124,586);
+ // Room floors, furniture and door gaps facing the cross corridor
+ roomSets[floor].forEach((r,i)=>{
+   ctx.fillStyle=r.color;ctx.globalAlpha=.9;ctx.fillRect(r.x,r.y,r.w,r.h);ctx.globalAlpha=1;
+   for(let yy=r.y+12;yy<r.y+r.h-8;yy+=24){ctx.strokeStyle="#ffffff12";ctx.beginPath();ctx.moveTo(r.x+8,yy);ctx.lineTo(r.x+r.w-8,yy);ctx.stroke()}
+   const doorX=r.x+r.w/2-27,doorW=54;
+   if(r.y<300){
+     addWall(r.x,r.y,r.w,8);addWall(r.x,r.y,8,r.h);addWall(r.x+r.w-8,r.y,8,r.h);
+     addWall(r.x,r.y+r.h-8,doorX-r.x,8);addWall(doorX+doorW,r.y+r.h-8,r.x+r.w-doorX-doorW,8);
+     ctx.fillStyle="#62e7ff";ctx.fillRect(doorX,r.y+r.h-5,doorW,5);
+   }else{
+     addWall(r.x,r.y,r.w,8);addWall(r.x,r.y,8,r.h);addWall(r.x+r.w-8,r.y,8,r.h);
+     addWall(r.x,r.y+r.h-8,r.w,8);
+     ctx.fillStyle="#62e7ff";ctx.fillRect(doorX,r.y,doorW,5);
+     // doorway opening through the top wall
+     mapWalls=mapWalls.filter(w=>!(w.y===r.y&&w.x===r.x&&w.w===r.w));
+     // redraw top wall as two solid sections around the doorway
+     addWall(r.x,r.y,doorX-r.x,8);addWall(doorX+doorW,r.y,r.x+r.w-doorX-doorW,8);
+   }
+   ctx.strokeStyle="#e4b7ff";ctx.lineWidth=2;ctx.strokeRect(r.x+12,r.y+12,r.w-24,r.h-24);
+   ctx.fillStyle="#fff0ff";ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.fillText(r.name,r.x+r.w/2,r.y+31);
+   ctx.font="38px Arial";ctx.fillText(r.icon,r.x+r.w/2,r.y+92);
+   ctx.fillStyle="#d8c8ed";ctx.font="10px Arial";ctx.fillText(r.furniture[0],r.x+r.w/2,r.y+125);
+   ctx.fillStyle="#ffffff18";ctx.fillRect(r.x+30,r.y+143,r.w-60,24);
+   ctx.font="18px Arial";ctx.fillText(r.furniture[1],r.x+r.w/2,r.y+163);
+ });
+ // Corridor wayfinding and central elevator
+ ctx.fillStyle="#d7c5eb";ctx.font="bold 13px Arial";ctx.textAlign="center";
+ ctx.fillText("ЦЕНТРАЛЬНИЙ КОРИДОР",500,270);ctx.fillText("ЦЕНТРАЛЬНИЙ КОРИДОР",500,390);
+ ctx.fillStyle="#170d25";ctx.fillRect(455,285,90,90);ctx.strokeStyle="#72eaff";ctx.lineWidth=3;ctx.strokeRect(455,285,90,90);
+ ctx.font="36px Arial";ctx.fillText("🛗",500,329);ctx.fillStyle="#c9f6ff";ctx.font="10px Arial";ctx.fillText("ЛІФТ",500,350);
+ // Staircases at both ends of the central hall
+ [70,890].forEach(x=>{ctx.fillStyle="#4b3263";ctx.fillRect(x,294,44,62);ctx.strokeStyle="#b58bdb";ctx.strokeRect(x,294,44,62);for(let yy=304;yy<350;yy+=10){ctx.beginPath();ctx.moveTo(x+5,yy);ctx.lineTo(x+39,yy);ctx.stroke()}ctx.font="17px Arial";ctx.fillStyle="#fff";ctx.fillText("↕",x+22,324)});
+ // Highlight task stations
+ tasks.filter(a=>a.floor===floor&&!done.has(a.id)).forEach(a=>{const pulse=1+Math.sin(t/250)*.12;ctx.save();ctx.translate(a.x,a.y);ctx.scale(pulse,pulse);ctx.shadowColor="#ff48dc";ctx.shadowBlur=24;ctx.fillStyle="#301448";ctx.strokeStyle="#ff65df";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,29,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.font="27px Arial";ctx.textAlign="center";ctx.fillText(a.icon,0,9);ctx.restore()});
+ npcs.filter(n=>n.floor===floor).forEach(n=>{ctx.font="28px Arial";ctx.textAlign="center";ctx.fillText(n.emoji,n.x,n.y);ctx.fillStyle="#fff";ctx.font="12px Arial";ctx.fillText(n.name,n.x,n.y+16)});
+ // Player sprite
  const moving=keys.ArrowLeft||keys.ArrowRight||keys.ArrowUp||keys.ArrowDown||keys.w||keys.a||keys.s||keys.d||Math.abs(joy.x)+Math.abs(joy.y)>.1;
  const bob=moving?Math.sin(t/55)*3:Math.sin(t/280)*1.2,leg=moving?Math.sin(t/65)*6:0;
  ctx.save();ctx.translate(player.x,player.y+bob);ctx.scale(player.face,1);
@@ -105,10 +157,14 @@ function drawRoom(t){
  ctx.shadowColor="#b64cff";ctx.shadowBlur=20;ctx.fillStyle="#8b35c9";ctx.strokeStyle="#f4a5ff";ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-19,-34,38,53,16);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
  const v=ctx.createLinearGradient(-12,-25,15,-8);v.addColorStop(0,"#efffff");v.addColorStop(.5,"#67dfff");v.addColorStop(1,"#3864b9");ctx.fillStyle=v;ctx.strokeStyle="#d7f7ff";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-12,-26,28,16,8);ctx.fill();ctx.stroke();ctx.restore();
 }
-function blocked(x,y){if(x<42||x>958||y<42||y>608)return true;return false}
+function blocked(x,y){
+ if(x<40||x>960||y<40||y>610)return true;
+ const radius=13;
+ return mapWalls.some(w=>x+radius>w.x&&x-radius<w.x+w.w&&y+radius>w.y&&y-radius<w.y+w.h);
+}
 function move(dx,dy){const n=Math.hypot(dx,dy)||1;dx=dx/n*player.speed;dy=dy/n*player.speed;const nx=player.x+dx,ny=player.y+dy;if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny;if(dx)player.face=dx<0?-1:1}
 function loop(t){if($("game").classList.contains("active")){const dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+joy.x;const dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)+joy.y;if(dx||dy)move(dx,dy);drawRoom(t);updateHint()}requestAnimationFrame(loop)}
-function updateHint(){const task=tasks.find(a=>a.floor===floor&&!done.has(a.id)&&Math.hypot(player.x-a.x,player.y-a.y)<65);const npc=npcs.find(a=>a.floor===floor&&Math.hypot(player.x-a.x,player.y-a.y)<55);const elevator=Math.hypot(player.x-500,player.y-325)<90;$("hint").textContent=task?"Натисни E — "+task.name:npc?"Натисни E — поговорити з "+npc.name:elevator?"Натисни E або 1–3, щоб змінити поверх":"Досліджуй поверх і шукай рожеві позначки завдань";$("roomHud").textContent=floorNames[floor].toUpperCase()+" · "+(floor+1)+" ПОВЕРХ"}
+function updateHint(){const task=tasks.find(a=>a.floor===floor&&!done.has(a.id)&&Math.hypot(player.x-a.x,player.y-a.y)<65);const npc=npcs.find(a=>a.floor===floor&&Math.hypot(player.x-a.x,player.y-a.y)<55);const elevator=Math.hypot(player.x-500,player.y-325)<90;$("hint").textContent=task?"Натисни E — "+task.name:npc?"Натисни E — поговорити з "+npc.name:elevator?"Натисни E або 1–3, щоб змінити поверх":"Досліджуй 8 кімнат, коридори та центральний хол";$("roomHud").textContent=floorNames[floor].toUpperCase()+" · "+(floor+1)+" ПОВЕРХ"}
 function nearest(){const task=tasks.find(a=>a.floor===floor&&!done.has(a.id)&&Math.hypot(player.x-a.x,player.y-a.y)<70);if(task)return{type:"task",item:task};const npc=npcs.find(a=>a.floor===floor&&Math.hypot(player.x-a.x,player.y-a.y)<60);if(npc)return{type:"npc",item:npc};if(Math.hypot(player.x-500,player.y-325)<100)return{type:"lift"};return null}
 function interact(){if($("taskModal").classList.contains("show"))return;const n=nearest();if(!n)return;if(n.type==="task")openTask(n.item);else if(n.type==="npc"){showModal("Розмова з "+n.item.name,n.item.line,"<p>Поговори з працівниками театру — вони підказують, де шукати завдання.</p>")}else changeFloor((floor+1)%3)}
 function changeFloor(f){floor=f;player.x=500;player.y=430;document.querySelectorAll("[data-floor]").forEach(b=>b.classList.toggle("active",+b.dataset.floor===floor));$("floorLabel").textContent=(floor+1)+" поверх · "+floorNames[floor]}
