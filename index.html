@@ -40,6 +40,20 @@ p{color:#d8cbed;line-height:1.65}.room-art{font-size:clamp(58px,10vw,100px);text
 .final-score{font-size:clamp(52px,10vw,90px);font-weight:1000;color:#ffc1f1;text-shadow:0 0 24px #ff42d6}
 @media(max-width:720px){.room-grid{grid-template-columns:1fr}.room-art{padding:0}.screen{padding:16px}.objects{grid-template-columns:repeat(3,1fr)}.topbar{align-items:flex-start}}
 @media(max-width:420px){.objects{grid-template-columns:1fr 1fr}.btn{width:100%}.actions{flex-direction:column}}
+
+/* Playable theatre character */
+.stage-wrap{margin:18px 0 12px;position:relative;border:1px solid #7d4ab0;border-radius:20px;overflow:hidden;background:#080414;box-shadow:0 0 24px #a32cff44}
+#stageCanvas{display:block;width:100%;height:auto;touch-action:none}
+.stage-hud{position:absolute;left:12px;top:10px;padding:7px 11px;border-radius:30px;background:#100821d9;border:1px solid #7e55b2;color:#f4dfff;font-size:12px}
+.interact-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;border-radius:30px;background:#24103cdd;border:1px solid #ff68df;color:#fff;font-size:13px;box-shadow:0 0 16px #ff42d688}
+.touch-controls{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:12px 0 18px}
+.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,40px);gap:5px}
+.pad button,.action-key{border:1px solid #8555ba;background:#211139;color:#fff;border-radius:11px;font-weight:900;touch-action:none;user-select:none}
+.pad button:active,.action-key:active{background:#8b2bc0}
+.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+.action-key{padding:0 18px;min-height:46px;background:linear-gradient(110deg,#7927ba,#c322a3)}
+.task-tip{font-size:13px;color:#cdb9e8;margin:6px 0 10px}
+@media(min-width:800px){.touch-controls{max-width:360px}}
 </style>
 </head>
 <body>
@@ -58,7 +72,23 @@ p{color:#d8cbed;line-height:1.65}.room-art{font-size:clamp(58px,10vw,100px);text
   <div class="panel">
    <div class="eyebrow" id="roomLabel">Локація 1</div>
    <div class="room-grid">
-    <div class="mission"><div class="room-art" id="roomArt">🎟️</div><h1 id="roomTitle">Театральне фоє</h1><p id="roomText"></p><div id="taskArea"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button class="btn" id="nextBtn" disabled>Далі →</button><button class="btn secondary" id="restartBtn">Почати спочатку</button></div></div>
+    <div class="mission"><div class="room-art" id="roomArt">🎟️</div><h1 id="roomTitle">Театральне фоє</h1><p id="roomText"></p>
+<div class="stage-wrap">
+ <canvas id="stageCanvas" width="900" height="360" aria-label="Ігрова сцена. Керуй персонажем стрілками або клавішами WASD."></canvas>
+ <div class="stage-hud">🏃 Рух: WASD / ← ↑ ↓ →</div>
+ <div class="interact-hint" id="interactHint">Підійди до сяючої позначки</div>
+</div>
+<div class="touch-controls">
+ <div class="pad" aria-label="Мобільне керування">
+  <button class="up" data-dir="up" aria-label="Вгору">▲</button>
+  <button class="left" data-dir="left" aria-label="Ліворуч">◀</button>
+  <button class="down" data-dir="down" aria-label="Вниз">▼</button>
+  <button class="right" data-dir="right" aria-label="Праворуч">▶</button>
+ </div>
+ <button class="action-key" id="interactBtn">E · ВЗАЄМОДІЯ</button>
+</div>
+<div class="task-tip">Дійди персонажем до сяючого місця та натисни E, щоб виконати завдання.</div>
+<div id="taskArea"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button class="btn" id="nextBtn" disabled>Далі →</button><button class="btn secondary" id="restartBtn">Почати спочатку</button></div></div>
     <aside class="panel" style="padding:18px"><div class="eyebrow">Твоя місія</div><h2 style="font-size:22px">Врятувати прем’єру!</h2><p>П’ять театральних локацій. Кожне виконане завдання додає бали. У фіналі на тебе чекає головна сцена.</p><p class="note">Підказка: уважно читай завдання та досліджуй усі предмети.</p><div style="font-size:44px;text-align:center;margin-top:16px">🎭✨🎬</div></aside>
    </div>
   </div>
@@ -82,14 +112,73 @@ const rooms=[
 ];
 let current=0,score=0,completed=false,found=new Set(),answered=false;
 const $=id=>document.getElementById(id);
+const player={x:95,y:278,speed:3.4,step:0,face:1};
+const keys={};let taskOpen=false,nearStation=false,lastFrame=0;
+const stations=[{x:735,y:266},{x:735,y:266},{x:735,y:266},{x:735,y:266},{x:735,y:266}];
+const canvas=$("stageCanvas"),ctx=canvas.getContext("2d");
+function drawStage(t){
+ const w=canvas.width,h=canvas.height;
+ const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#160b2c");bg.addColorStop(1,"#080414");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ // curtains and footlights
+ ctx.fillStyle="#4a0d50";ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(130,0);ctx.lineTo(88,280);ctx.lineTo(0,310);ctx.fill();ctx.beginPath();ctx.moveTo(w,0);ctx.lineTo(w-130,0);ctx.lineTo(w-88,280);ctx.lineTo(w,310);ctx.fill();
+ ctx.strokeStyle="#ff3bd1";ctx.lineWidth=4;ctx.shadowColor="#ff3bd1";ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(0,18);ctx.quadraticCurveTo(w/2,80,w,18);ctx.stroke();ctx.shadowBlur=0;
+ // stage floor
+ const floor=ctx.createLinearGradient(0,245,0,360);floor.addColorStop(0,"#382052");floor.addColorStop(1,"#100a20");ctx.fillStyle=floor;ctx.fillRect(0,245,w,115);
+ for(let i=0;i<9;i++){ctx.fillStyle=i%2?"#a23ad0":"#4f65ff";ctx.globalAlpha=.16;ctx.fillRect(i*110,245,2,115)}ctx.globalAlpha=1;
+ // spotlights
+ for(const [x,c] of [[260,"#8a4cff"],[640,"#3e8dff"]]){ctx.globalAlpha=.12;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x-130,260);ctx.lineTo(x+130,260);ctx.fill();ctx.globalAlpha=1}
+ // station
+ const st=stations[current]||stations[0],pulse=8+Math.sin(t/220)*4;
+ ctx.save();ctx.translate(st.x,st.y);
+ ctx.shadowColor="#ff4adf";ctx.shadowBlur=22;ctx.strokeStyle="#ff67df";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,35,43+pulse/3,12+pulse/5,0,0,Math.PI*2);ctx.stroke();
+ ctx.fillStyle="#271044";ctx.beginPath();ctx.roundRect(-29,-43,58,64,12);ctx.fill();ctx.strokeStyle="#a56cff";ctx.stroke();
+ ctx.font="30px Arial";ctx.textAlign="center";ctx.fillText(["🎟️","🎬","💄","🎼","🎭"][current],0,-5);
+ ctx.restore();
+ // scattered props
+ ctx.font="23px Arial";ctx.fillText("✦",175,205);ctx.fillText("✧",540,170);ctx.fillText("✦",820,210);
+ // player shadow
+ ctx.fillStyle="#03020a88";ctx.beginPath();ctx.ellipse(player.x,player.y+23,25,8,0,0,Math.PI*2);ctx.fill();
+ drawPlayer(t);
+ const d=Math.hypot(player.x-st.x,player.y-st.y);
+ nearStation=d<82;
+ $("interactHint").textContent=taskOpen?"Завдання відкрито!":nearStation?"Натисни E або кнопку ВЗАЄМОДІЯ":"Підійди до сяючої позначки";
+ $("interactHint").style.borderColor=nearStation?"#6fffd0":"#ff68df";
+}
+function drawPlayer(t){
+ const moving=keys.ArrowLeft||keys.ArrowRight||keys.ArrowUp||keys.ArrowDown||keys.a||keys.d||keys.w||keys.s;
+ const bob=moving?Math.sin(t/55)*3:Math.sin(t/280)*1.5,leg=moving?Math.sin(t/65)*8:0;
+ ctx.save();ctx.translate(player.x,player.y+bob);ctx.scale(player.face,1);
+ // backpack
+ ctx.fillStyle="#6d2a9f";ctx.strokeStyle="#d68aff";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-22,-27,15,34,8);ctx.fill();ctx.stroke();
+ // legs
+ ctx.strokeStyle="#a94cff";ctx.lineWidth=8;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(-8,14);ctx.lineTo(-10+leg,25);ctx.moveTo(9,14);ctx.lineTo(11-leg,25);ctx.stroke();
+ // body like a cute space performer
+ ctx.shadowColor="#b64cff";ctx.shadowBlur=18;ctx.fillStyle="#8b35c9";ctx.strokeStyle="#f4a5ff";ctx.lineWidth=3;
+ ctx.beginPath();ctx.roundRect(-20,-38,40,56,18);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+ // visor
+ const vg=ctx.createLinearGradient(-12,-27,14,-8);vg.addColorStop(0,"#e7ffff");vg.addColorStop(.45,"#69dfff");vg.addColorStop(1,"#3864b9");
+ ctx.fillStyle=vg;ctx.strokeStyle="#d7f7ff";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-13,-29,29,17,9);ctx.fill();ctx.stroke();
+ // tiny star badge
+ ctx.fillStyle="#ffe58b";ctx.font="12px Arial";ctx.fillText("★",-5,5);
+ ctx.restore();
+}
+function gameLoop(t){if($("game").classList.contains("active")){const dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);if(dx||dy){const n=Math.hypot(dx,dy);player.x=Math.max(38,Math.min(862,player.x+dx/n*player.speed));player.y=Math.max(125,Math.min(310,player.y+dy/n*player.speed));player.face=dx<0?-1:dx>0?1:player.face;}drawStage(t)}requestAnimationFrame(gameLoop)}
+requestAnimationFrame(gameLoop);
+window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys[e.key]=true;keys[k]=true;if((k==="e"||k===" ")&&nearStation)openTask()});
+window.addEventListener("keyup",e=>{keys[e.key]=false;keys[e.key.toLowerCase()]=false});
+document.querySelectorAll("[data-dir]").forEach(b=>{const dir=b.dataset.dir,map={up:"ArrowUp",down:"ArrowDown",left:"ArrowLeft",right:"ArrowRight"};b.addEventListener("pointerdown",e=>{e.preventDefault();keys[map[dir]]=true});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[map[dir]]=false))});
+function openTask(){if(!nearStation||taskOpen)return;taskOpen=true;$("taskArea").style.display="block";$("feedback").textContent="Ти дістався завдання! Виконай його нижче."; $("taskArea").scrollIntoView({behavior:"smooth",block:"nearest"})}
+$("interactBtn").addEventListener("click",openTask);
+
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
 function updateStats(){$("score").textContent=score;$("levelPill").textContent="Рівень "+(current+1)+" / 5";$("progressBar").style.width=(current/5*100)+"%"}
-function start(){current=0;score=0;completed=false;show("game");renderRoom()}
-function renderRoom(){const r=rooms[current];found=new Set();answered=false;$("roomLabel").textContent="ЛОКАЦІЯ "+(current+1);$("roomTitle").textContent=r.name;$("roomArt").textContent=r.art;$("roomText").textContent=r.text;$("feedback").textContent="";$("nextBtn").disabled=true;$("nextBtn").textContent=current===4?"Завершити гру ★":"Далі →";updateStats();const area=$("taskArea");area.innerHTML="";
+function start(){current=0;score=0;completed=false;taskOpen=false;player.x=95;player.y=278;show("game");renderRoom()}
+function renderRoom(){const r=rooms[current];found=new Set();answered=false;$("roomLabel").textContent="ЛОКАЦІЯ "+(current+1);$("roomTitle").textContent=r.name;$("roomArt").textContent=r.art;$("roomText").textContent=r.text;$("feedback").textContent="";$("nextBtn").disabled=true;$("nextBtn").textContent=current===4?"Завершити гру ★":"Далі →";updateStats();const area=$("taskArea");area.innerHTML="";taskOpen=false;area.style.display="none";player.x=95;player.y=278;nearStation=false;
  if(r.type==="find"){const h=document.createElement("h3");h.textContent="Знайди всі 3 предмети:";area.append(h);const grid=document.createElement("div");grid.className="objects";r.items.forEach((it,i)=>{const b=document.createElement("button");b.className="object";b.innerHTML=it[0]+"<span>"+it[1]+"</span>";b.setAttribute("aria-label",it[1]);b.onclick=()=>{if(found.has(i))return;found.add(i);b.classList.add("found");b.innerHTML="✓<span>"+it[1]+" знайдено</span>";score+=10;$("score").textContent=score;if(found.size===3){$("feedback").textContent="Чудово! Усі предмети знайдено. +30 балів";$("nextBtn").disabled=false}else $("feedback").textContent="Є! Знайдено "+found.size+" із 3.";};grid.append(b)});area.append(grid)
  }else{const q=document.createElement("h3");q.textContent=r.question;area.append(q);const list=document.createElement("div");list.className="choices";r.answers.forEach((a,i)=>{const b=document.createElement("button");b.className="choice";b.textContent=a;b.onclick=()=>{if(answered)return;answered=true;const ok=i===r.correct;if(ok){b.classList.add("correct");score+=20;$("feedback").textContent="Правильно! "+r.explain+" +20 балів"}else{b.classList.add("wrong");list.children[r.correct].classList.add("correct");$("feedback").textContent="Не зовсім! "+r.explain+" Спробуй наступне завдання."} $("score").textContent=score;$("nextBtn").disabled=false;};list.append(b)});area.append(list)}
 }
-function next(){if($("nextBtn").disabled)return;if(current<4){current++;renderRoom()}else finish()}
+function next(){if($("nextBtn").disabled)return;if(current<4){current++;renderRoom();$("stageCanvas").scrollIntoView({behavior:"smooth",block:"center"})}else finish()}
 function finish(){$("progressBar").style.width="100%";$("finalScore").textContent=score+" балів";$("rankText").textContent=score>=90?"Неймовірно! Ти — справжня зірка театру!":score>=60?"Чудова робота! Ти майстер театральних пригод.":"Дякуємо за гру! Кожна пригода робить тебе досвідченішим.";show("ending")}
 $("startBtn").addEventListener("click",start);$("nextBtn").addEventListener("click",next);$("restartBtn").addEventListener("click",start);$("againBtn").addEventListener("click",start);
 </script>
