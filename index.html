@@ -1,4 +1,96 @@
 <!doctype html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080414"><title>ShowTime — Neon Theatre Game</title>
-<style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#080414;overflow:hidden}main{width:100vw;height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at center,#321052,#080414 75%)}img{display:block;width:100%;height:100%;object-fit:contain} </style></head>
-<body><main><img src="./showtime.svg" alt="ShowTime — Neon Theatre Game"></main></body></html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080414">
+<title>ShowTime — Театральна пригода</title>
+<style>
+:root{--pink:#ff42d6;--violet:#a66cff;--blue:#5d8dff;--ink:#090516;--panel:rgba(20,10,42,.88);--muted:#c9b9e8}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,Segoe UI,Arial,sans-serif;color:#fff;background:#080414}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#35105b 0%,#130923 48%,#07030f 100%);overflow-x:hidden}
+button{font:inherit}.screen{min-height:100vh;display:none;padding:24px;align-items:center;justify-content:center}.screen.active{display:flex}
+#home{position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#321052 0%,#080414 76%)}
+.logo{width:min(100%,900px);max-height:58vh;object-fit:contain;filter:drop-shadow(0 0 22px #c02cff)}
+.home-inner{text-align:center;width:min(100%,1000px);display:flex;flex-direction:column;align-items:center;gap:24px}
+.tagline{letter-spacing:.28em;text-transform:uppercase;color:#e6d3ff;font-size:clamp(10px,2vw,15px)}
+.btn{border:1px solid #ff7be5;border-radius:999px;padding:14px 30px;color:white;font-weight:800;letter-spacing:.04em;background:linear-gradient(110deg,#7d27c9,#d51caa 55%,#4b55d9);box-shadow:0 0 16px #b52cff,0 0 38px #7d27c955;cursor:pointer;transition:.2s;min-height:48px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 24px #f34bdb,0 0 50px #7d27c988}.btn.secondary{background:#211339;border-color:#7655b5;box-shadow:none}.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.game-wrap{width:min(1100px,100%);margin:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.brand{font-weight:1000;letter-spacing:.08em;font-size:22px;color:#ffc2f3;text-shadow:0 0 14px #ff42d6}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.pill{background:#1c1031;border:1px solid #6744a0;border-radius:99px;padding:8px 14px;color:#eadfff;font-size:14px}
+.panel{background:var(--panel);border:1px solid #7649a9;border-radius:24px;padding:clamp(20px,4vw,36px);box-shadow:0 0 35px #6e27a533,inset 0 0 30px #3a176622;backdrop-filter:blur(12px)}
+.eyebrow{color:#ff9de9;text-transform:uppercase;letter-spacing:.2em;font-size:12px;font-weight:800}
+h1,h2{margin:10px 0 12px;line-height:1.1}h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(24px,4vw,34px)}
+p{color:#d8cbed;line-height:1.65}.room-art{font-size:clamp(58px,10vw,100px);text-align:center;filter:drop-shadow(0 0 18px #a54dff);padding:12px}
+.room-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(230px,.8fr);gap:22px;align-items:stretch}
+.mission{display:flex;flex-direction:column;justify-content:center}
+.choices{display:grid;gap:12px;margin-top:20px}
+.choice{width:100%;text-align:left;border:1px solid #64418e;background:#1a1030;color:#fff;border-radius:14px;padding:14px 16px;cursor:pointer;transition:.18s}
+.choice:hover{border-color:#ff66df;background:#291443;transform:translateX(3px)}
+.choice.correct{border-color:#6fffd0;background:#12382f}.choice.wrong{border-color:#ff719b;background:#3a142d}
+.feedback{min-height:28px;margin-top:12px;color:#ffe0fb;font-weight:700}
+.objects{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.object{min-height:110px;border:1px solid #69469c;background:#1b1130;border-radius:16px;color:white;cursor:pointer;font-size:30px;display:grid;place-items:center;gap:4px;padding:10px}
+.object span{font-size:12px;color:#cdbbe8}.object.found{border-color:#6fffd0;background:#12382f;opacity:.8}
+.progress{height:8px;background:#291b3d;border-radius:9px;overflow:hidden;margin:14px 0 22px}.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--pink));box-shadow:0 0 12px var(--pink);transition:width .3s}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.note{font-size:13px;color:#a995c7}
+.final-score{font-size:clamp(52px,10vw,90px);font-weight:1000;color:#ffc1f1;text-shadow:0 0 24px #ff42d6}
+@media(max-width:720px){.room-grid{grid-template-columns:1fr}.room-art{padding:0}.screen{padding:16px}.objects{grid-template-columns:repeat(3,1fr)}.topbar{align-items:flex-start}}
+@media(max-width:420px){.objects{grid-template-columns:1fr 1fr}.btn{width:100%}.actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<section id="home" class="screen active">
+ <div class="home-inner">
+  <img class="logo" src="./showtime.svg" alt="ShowTime — театральна пригода">
+  <div class="tagline">Твоя сцена • Твоя історія • Твій час</div>
+  <p>Таємничий театр чекає на дослідника. Знайди реквізит, розгадай загадки та врятуй прем’єру!</p>
+  <button class="btn" id="startBtn">▶ Почати гру</button>
+ </div>
+</section>
+<section id="game" class="screen">
+ <div class="game-wrap">
+  <header class="topbar"><div class="brand">🎭 SHOWTIME</div><div class="stats"><span class="pill" id="levelPill">Рівень 1 / 5</span><span class="pill">⭐ Бали: <b id="score">0</b></span></div></header>
+  <div class="progress"><i id="progressBar" style="width:0%"></i></div>
+  <div class="panel">
+   <div class="eyebrow" id="roomLabel">Локація 1</div>
+   <div class="room-grid">
+    <div class="mission"><div class="room-art" id="roomArt">🎟️</div><h1 id="roomTitle">Театральне фоє</h1><p id="roomText"></p><div id="taskArea"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button class="btn" id="nextBtn" disabled>Далі →</button><button class="btn secondary" id="restartBtn">Почати спочатку</button></div></div>
+    <aside class="panel" style="padding:18px"><div class="eyebrow">Твоя місія</div><h2 style="font-size:22px">Врятувати прем’єру!</h2><p>П’ять театральних локацій. Кожне виконане завдання додає бали. У фіналі на тебе чекає головна сцена.</p><p class="note">Підказка: уважно читай завдання та досліджуй усі предмети.</p><div style="font-size:44px;text-align:center;margin-top:16px">🎭✨🎬</div></aside>
+   </div>
+  </div>
+ </div>
+</section>
+<section id="ending" class="screen">
+ <div class="panel" style="width:min(680px,100%);text-align:center">
+  <div class="room-art">🌟🎭🌟</div><div class="eyebrow">Фінал пригоди</div><h1>Прем’єру врятовано!</h1>
+  <p>Ти пройшов усі закутки театру, зібрав реквізит і допоміг виставі відбутися. Браво!</p>
+  <div class="final-score" id="finalScore">0</div><p id="rankText">Твій результат</p>
+  <button class="btn" id="againBtn">↻ Зіграти ще раз</button>
+ </div>
+</section>
+<script>
+const rooms=[
+ {name:"Театральне фоє",art:"🎟️",text:"Ти опинився у фоє старовинного театру. До початку вистави залишилося зовсім мало часу. Знайди три речі, які допоможуть потрапити за лаштунки.",type:"find",items:[["🎫","Квиток"],["🔑","Ключ"],["🗺️","План театру"]]},
+ {name:"За лаштунками",art:"🎬",text:"За кулісами панує метушня. Режисер просить знайти потрібний предмет для вистави. Відшукай реквізит серед речей.",type:"find",items:[["🎩","Капелюх"],["🌹","Троянда"],["🕯️","Підсвічник"]]},
+ {name:"Гримерна",art:"💄",text:"Актор готується до виходу на сцену. Допоможи йому розгадати театральну загадку.",type:"quiz",question:"Що допомагає акторові перевтілитися в персонажа?",answers:["Гримерний макіяж і костюм","Квиток глядача","Завіса"],correct:0,explain:"Саме грим і костюм допомагають створити сценічний образ."},
+ {name:"Музична кімната",art:"🎼",text:"Музиканти загубили ноти. Перевір свої знання про театр, щоб вистава отримала музичний супровід.",type:"quiz",question:"Як називається людина, яка керує оркестром?",answers:["Сценограф","Диригент","Суфлер"],correct:1,explain:"Диригент керує виконанням музики оркестром."},
+ {name:"Велика сцена",art:"🎭",text:"Настав час фінального випробування! Обери правильне розташування головних елементів вистави.",type:"quiz",question:"Що відкриває початок театральної вистави?",answers:["Антракт","Сценічна завіса","Поклін"],correct:1,explain:"Підняття завіси символізує початок сценічної дії."}
+];
+let current=0,score=0,completed=false,found=new Set(),answered=false;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+function updateStats(){$("score").textContent=score;$("levelPill").textContent="Рівень "+(current+1)+" / 5";$("progressBar").style.width=(current/5*100)+"%"}
+function start(){current=0;score=0;completed=false;show("game");renderRoom()}
+function renderRoom(){const r=rooms[current];found=new Set();answered=false;$("roomLabel").textContent="ЛОКАЦІЯ "+(current+1);$("roomTitle").textContent=r.name;$("roomArt").textContent=r.art;$("roomText").textContent=r.text;$("feedback").textContent="";$("nextBtn").disabled=true;$("nextBtn").textContent=current===4?"Завершити гру ★":"Далі →";updateStats();const area=$("taskArea");area.innerHTML="";
+ if(r.type==="find"){const h=document.createElement("h3");h.textContent="Знайди всі 3 предмети:";area.append(h);const grid=document.createElement("div");grid.className="objects";r.items.forEach((it,i)=>{const b=document.createElement("button");b.className="object";b.innerHTML=it[0]+"<span>"+it[1]+"</span>";b.setAttribute("aria-label",it[1]);b.onclick=()=>{if(found.has(i))return;found.add(i);b.classList.add("found");b.innerHTML="✓<span>"+it[1]+" знайдено</span>";score+=10;$("score").textContent=score;if(found.size===3){$("feedback").textContent="Чудово! Усі предмети знайдено. +30 балів";$("nextBtn").disabled=false}else $("feedback").textContent="Є! Знайдено "+found.size+" із 3.";};grid.append(b)});area.append(grid)
+ }else{const q=document.createElement("h3");q.textContent=r.question;area.append(q);const list=document.createElement("div");list.className="choices";r.answers.forEach((a,i)=>{const b=document.createElement("button");b.className="choice";b.textContent=a;b.onclick=()=>{if(answered)return;answered=true;const ok=i===r.correct;if(ok){b.classList.add("correct");score+=20;$("feedback").textContent="Правильно! "+r.explain+" +20 балів"}else{b.classList.add("wrong");list.children[r.correct].classList.add("correct");$("feedback").textContent="Не зовсім! "+r.explain+" Спробуй наступне завдання."} $("score").textContent=score;$("nextBtn").disabled=false;};list.append(b)});area.append(list)}
+}
+function next(){if($("nextBtn").disabled)return;if(current<4){current++;renderRoom()}else finish()}
+function finish(){$("progressBar").style.width="100%";$("finalScore").textContent=score+" балів";$("rankText").textContent=score>=90?"Неймовірно! Ти — справжня зірка театру!":score>=60?"Чудова робота! Ти майстер театральних пригод.":"Дякуємо за гру! Кожна пригода робить тебе досвідченішим.";show("ending")}
+$("startBtn").addEventListener("click",start);$("nextBtn").addEventListener("click",next);$("restartBtn").addEventListener("click",start);$("againBtn").addEventListener("click",start);
+</script>
+</body></html>
